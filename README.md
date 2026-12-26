@@ -124,7 +124,7 @@ git pull
 Open a terminal and navigate to the directory containing your movies or TV shows:
 
 ### 1. Scan All Videos in the Current Directory (Default: English)
-Scans all video files in the folder and downloads missing English (`en`) subtitles by default:
+Scans all video files in the folder and all nested subdirectories (ideal for TV show libraries like `Show/Season 1/...`) and downloads missing English (`en`) subtitles by default:
 ```bash
 subfetch .
 # or
@@ -147,17 +147,11 @@ subfetch download . -l tr -a
 # Download English subtitles for a single movie
 subfetch download "Inception.2010.mkv" -l en -a
 
-# Download German subtitles recursively across subdirectories
-subfetch download . -l de -a -r
+# Download German subtitles across the folder and all subdirectories
+subfetch download . -l de -a
 ```
 
-### 4. Recursive Directory Scan (`-r` / `--recursive`)
-Scans nested subdirectories as well (ideal for TV show libraries like `Show/Season 1/...`):
-```bash
-subfetch download . -a -r
-```
-
-### 5. Download for a Single Video File
+### 4. Download for a Single Video File
 ```bash
 # With interactive selection menu
 subfetch download "Severance.S02E01.1080p.WEB.H264-FLUX.mkv"
@@ -166,7 +160,7 @@ subfetch download "Severance.S02E01.1080p.WEB.H264-FLUX.mkv"
 subfetch download "Inception.2010.1080p.BluRay.x264-REFiNED.mkv" -a
 ```
 
-### 6. Scan a Specific Directory
+### 5. Scan a Specific Directory
 ```bash
 subfetch download "D:\Movies" -a
 # On Linux:
@@ -179,10 +173,9 @@ subfetch download "/media/hdd/movies" -a
 
 | Parameter | Shortcut | Description |
 | :--- | :---: | :--- |
-| `target` | *(Argument)* | Folder, file path, or movie title to scan. (Default: `.`) |
+| `target` | *(Argument)* | Folder (always scanned recursively), file path, or movie title to scan. (Default: `.`) |
 | `--lang` | `-l` | Subtitle language as an ISO 639-1 code (Default: `en`, e.g. `en`, `tr`, `de`, `fr`, `es`). |
 | `--auto` | `-a` | Automatically downloads the highest-scoring match without prompting. |
-| `--recursive` | `-r` | Scans subdirectories recursively when a folder is provided. |
 | `--force` | `-f` | Re-downloads and overwrites subtitles even if one already exists. |
 | `--no-suffix` | | Saves directly as `video.srt` instead of `video.<lang>.srt`. |
 | `--help` | | Displays the help message and usage details. |

@@ -247,7 +247,6 @@ def download(
     lang: str = typer.Option("en", "-l", "--lang", help="Target subtitle language code (e.g. en, tr, de, fr, es). Default: en."),
     auto: bool = typer.Option(False, "-a", "--auto", help="Automatically download the highest-scoring subtitle without prompting."),
     force: bool = typer.Option(False, "-f", "--force", help="Overwrite existing subtitle files."),
-    recursive: bool = typer.Option(False, "-r", "--recursive", help="Scan subdirectories recursively when a directory is given."),
     no_suffix: bool = typer.Option(False, "--no-suffix", help="Save directly as '.srt' instead of '.<lang>.srt'"),
     version: Optional[bool] = typer.Option(None, "-v", "--version", callback=version_callback, is_eager=True),
 ):
@@ -255,13 +254,12 @@ def download(
     target_path = Path(target)
     manager = SubtitleManager()
 
-    # Case 1: Directory scan
+    # Case 1: Directory scan (always includes subdirectories)
     if target_path.exists() and target_path.is_dir():
-        pattern = "**/*" if recursive else "*"
-        video_files: List[Path] = [
-            f for f in target_path.glob(pattern)
+        video_files: List[Path] = sorted(
+            f for f in target_path.glob("**/*")
             if f.is_file() and f.suffix.lower() in VIDEO_EXTENSIONS
-        ]
+        )
 
         if not video_files:
             console.print(f"[yellow]No video files found in directory:[/yellow] {target_path}")
