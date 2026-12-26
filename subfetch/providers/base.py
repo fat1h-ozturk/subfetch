@@ -10,8 +10,8 @@ class BaseProvider(ABC):
     name: str = "base"
 
     @abstractmethod
-    def search(self, video: VideoInfo) -> List[SubtitleCandidate]:
-        """Searches for subtitles matching the given video information."""
+    def search(self, video: VideoInfo, lang: str = "en") -> List[SubtitleCandidate]:
+        """Searches for subtitles matching the given video information and target language."""
         pass
 
     @abstractmethod

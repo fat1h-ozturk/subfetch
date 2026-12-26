@@ -1,7 +1,12 @@
 import logging
 from typing import List, Optional
 
-from subfetch.core.models import SubtitleCandidate, VideoInfo
+from subfetch.core.models import (
+    SubtitleCandidate,
+    VideoInfo,
+    normalize_language,
+    to_babelfish_language,
+)
 from subfetch.providers.base import BaseProvider
 
 logger = logging.getLogger(__name__)
@@ -16,7 +21,7 @@ except ImportError:
 
 class SubliminalProvider(BaseProvider):
     """Integrates Subliminal's multi-provider pool (OpenSubtitles, Podnapisi, etc.)
-    with Turkish-only filtering and moviehash synchronization."""
+    with multi-language filtering and moviehash synchronization."""
 
     name = "subliminal"
 
@@ -27,10 +32,11 @@ class SubliminalProvider(BaseProvider):
     def is_available(self) -> bool:
         return SUBLIMINAL_AVAILABLE
 
-    def search(self, video: VideoInfo) -> List[SubtitleCandidate]:
+    def search(self, video: VideoInfo, lang: str = "en") -> List[SubtitleCandidate]:
         if not self.is_available:
             return []
 
+        norm_lang = normalize_language(lang) or "en"
         candidates: List[SubtitleCandidate] = []
         try:
             # Construct subliminal video object
@@ -62,12 +68,13 @@ class SubliminalProvider(BaseProvider):
             if video.release_group and not getattr(v, "release_group", None):
                 v.release_group = video.release_group
 
-            # Query subliminal provider pool specifically for Turkish (Language('tur'))
+            # Query subliminal provider pool for the requested language
             # Use free providers that do not require an API key to download
             free_providers = ["opensubtitles", "podnapisi", "bsplayer"]
+            bf_lang = to_babelfish_language(norm_lang)
             subtitles_dict = subliminal.list_subtitles(
                 [v],
-                {Language("tur")},
+                {bf_lang},
                 providers=free_providers
             )
             video_subs = subtitles_dict.get(v, [])
@@ -109,7 +116,7 @@ class SubliminalProvider(BaseProvider):
                         provider=self.name,
                         id=sub_id,
                         title=str(cand_title),
-                        lang="tr",
+                        lang=norm_lang,
                         season=getattr(s, "series_season", None) or video.season,
                         episode=getattr(s, "series_episode", None) or video.episode,
                         release_info=rel_info,

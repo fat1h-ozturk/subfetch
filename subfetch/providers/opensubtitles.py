@@ -2,7 +2,7 @@ import os
 from typing import List, Optional
 import httpx
 
-from subfetch.core.models import SubtitleCandidate, VideoInfo
+from subfetch.core.models import SubtitleCandidate, VideoInfo, normalize_language
 from subfetch.providers.base import BaseProvider
 
 
@@ -32,7 +32,9 @@ class OpenSubtitlesProvider(BaseProvider):
             headers["Api-Key"] = self.api_key
         return headers
 
-    def _parse_results(self, data: list, video: VideoInfo) -> List[SubtitleCandidate]:
+    def _parse_results(
+        self, data: list, video: VideoInfo, norm_lang: str = "en"
+    ) -> List[SubtitleCandidate]:
         """Parse OpenSubtitles API response data into SubtitleCandidate list."""
         candidates: List[SubtitleCandidate] = []
         for item in data:
@@ -54,7 +56,7 @@ class OpenSubtitlesProvider(BaseProvider):
                     provider=self.name,
                     id=str(item.get("id")),
                     title=feature.get("movie_name", video.title),
-                    lang="tr",
+                    lang=normalize_language(attrs.get("language") or norm_lang) or norm_lang,
                     season=season,
                     episode=episode,
                     release_info=release,
@@ -67,27 +69,30 @@ class OpenSubtitlesProvider(BaseProvider):
             )
         return candidates
 
-    def search(self, video: VideoInfo) -> List[SubtitleCandidate]:
+    def search(self, video: VideoInfo, lang: str = "en") -> List[SubtitleCandidate]:
         if not self.is_available:
             return []
 
+        norm_lang = normalize_language(lang) or "en"
         try:
             with httpx.Client(headers=self._get_headers(), timeout=self.timeout) as client:
                 # Strategy 1: Try moviehash for exact match (best sync)
                 if video.file_hash:
-                    candidates = self._search_by_hash(client, video)
+                    candidates = self._search_by_hash(client, video, norm_lang)
                     if candidates:
                         return candidates
 
                 # Strategy 2: Fallback to text-based search
-                return self._search_by_text(client, video)
+                return self._search_by_text(client, video, norm_lang)
         except Exception:
             return []
 
-    def _search_by_hash(self, client: httpx.Client, video: VideoInfo) -> List[SubtitleCandidate]:
+    def _search_by_hash(
+        self, client: httpx.Client, video: VideoInfo, norm_lang: str = "en"
+    ) -> List[SubtitleCandidate]:
         """Search by moviehash for exact file match."""
         params = {
-            "languages": "tr",
+            "languages": norm_lang,
             "moviehash": video.file_hash,
         }
         try:
@@ -95,14 +100,16 @@ class OpenSubtitlesProvider(BaseProvider):
             if res.status_code != 200:
                 return []
             data = res.json().get("data", [])
-            return self._parse_results(data, video)
+            return self._parse_results(data, video, norm_lang)
         except Exception:
             return []
 
-    def _search_by_text(self, client: httpx.Client, video: VideoInfo) -> List[SubtitleCandidate]:
+    def _search_by_text(
+        self, client: httpx.Client, video: VideoInfo, norm_lang: str = "en"
+    ) -> List[SubtitleCandidate]:
         """Search by title, year, season, episode."""
         params = {
-            "languages": "tr",
+            "languages": norm_lang,
             "query": video.title,
         }
         if video.year and not video.is_tv:
@@ -118,7 +125,7 @@ class OpenSubtitlesProvider(BaseProvider):
             if res.status_code != 200:
                 return []
             data = res.json().get("data", [])
-            return self._parse_results(data, video)
+            return self._parse_results(data, video, norm_lang)
         except Exception:
             return []
 

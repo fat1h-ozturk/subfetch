@@ -3,7 +3,7 @@ from typing import List, Optional
 import httpx
 from bs4 import BeautifulSoup
 
-from subfetch.core.models import SubtitleCandidate, VideoInfo
+from subfetch.core.models import SubtitleCandidate, VideoInfo, normalize_language
 from subfetch.providers.base import BaseProvider
 
 
@@ -33,7 +33,11 @@ class TurkceAltyaziProvider(BaseProvider):
             headers["Referer"] = referer
         return httpx.Client(headers=headers, follow_redirects=True, timeout=self.timeout)
 
-    def search(self, video: VideoInfo) -> List[SubtitleCandidate]:
+    def search(self, video: VideoInfo, lang: str = "en") -> List[SubtitleCandidate]:
+        norm_lang = normalize_language(lang) or "en"
+        if norm_lang not in ("tr", "en"):
+            return []
+
         candidates: List[SubtitleCandidate] = []
         with self._get_client() as client:
             movie_urls = []
@@ -79,7 +83,7 @@ class TurkceAltyaziProvider(BaseProvider):
                 except Exception:
                     continue
 
-        return candidates
+        return [c for c in candidates if c.lang == norm_lang]
 
     def _find_matching_movie_urls(self, html: str, video: VideoInfo) -> List[str]:
         soup = BeautifulSoup(html, "html.parser")
@@ -225,7 +229,7 @@ class TurkceAltyaziProvider(BaseProvider):
                 )
             )
 
-        return candidates
+        return [c for c in candidates if c.lang == norm_lang]
 
     def download(self, candidate: SubtitleCandidate) -> bytes:
         """Fetches the subtitle download form and posts to /ind."""

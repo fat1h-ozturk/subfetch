@@ -4,7 +4,12 @@ import subprocess
 from pathlib import Path
 from typing import List
 
-from subfetch.core.models import SubtitleCandidate, VideoInfo
+from subfetch.core.models import (
+    SubtitleCandidate,
+    VideoInfo,
+    matches_language,
+    normalize_language,
+)
 from subfetch.providers.base import BaseProvider
 
 logger = logging.getLogger(__name__)
@@ -16,7 +21,7 @@ IMAGE_FORMATS = {"pgs", "vobsub", "hdmv_pgs_subtitle", "dvd_subtitle"}
 
 
 class EmbeddedSubtitleProvider(BaseProvider):
-    """Detects and extracts embedded Turkish subtitle tracks from video files using ffmpeg."""
+    """Detects and extracts embedded subtitle tracks from video files using ffmpeg."""
 
     name = "embedded"
 
@@ -24,12 +29,13 @@ class EmbeddedSubtitleProvider(BaseProvider):
     def is_available(self) -> bool:
         return shutil.which("ffmpeg") is not None
 
-    def search(self, video: VideoInfo) -> List[SubtitleCandidate]:
+    def search(self, video: VideoInfo, lang: str = "en") -> List[SubtitleCandidate]:
         if not self.is_available:
             return []
         if not video.path or not video.path.exists():
             return []
 
+        norm_lang = normalize_language(lang) or "en"
         candidates: List[SubtitleCandidate] = []
         try:
             from pymediainfo import MediaInfo
@@ -40,7 +46,7 @@ class EmbeddedSubtitleProvider(BaseProvider):
                 if track.track_type != "Text":
                     continue
 
-                lang = (track.language or "").lower()
+                track_lang = (track.language or "").lower()
                 title = (track.title or "").strip()
                 title_lower = title.lower()
                 fmt = (track.format or "SRT").strip()
@@ -55,14 +61,8 @@ class EmbeddedSubtitleProvider(BaseProvider):
                         pass
                 text_stream_idx += 1
 
-                # Check if Turkish language
-                is_tr = (
-                    lang in ["tr", "tur", "turkish"]
-                    or "türkçe" in title_lower
-                    or "turkce" in title_lower
-                    or "turkish" in title_lower
-                )
-                if not is_tr:
+                # Check if track matches target language
+                if not matches_language(track_lang, title_lower, norm_lang):
                     continue
 
                 # Check if bitmap/image subtitle (cannot be cleanly extracted to srt without OCR)
@@ -84,7 +84,7 @@ class EmbeddedSubtitleProvider(BaseProvider):
                         provider=self.name,
                         id=cand_id,
                         title=f"[Embedded] {video.display_name}",
-                        lang="tr",
+                        lang=norm_lang,
                         season=video.season,
                         episode=video.episode,
                         release_info=rel_info,

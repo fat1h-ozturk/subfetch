@@ -39,7 +39,9 @@ def _normalize_source(source_str: str) -> str:
     return s
 
 
-def calculate_match_score(candidate: SubtitleCandidate, video: VideoInfo) -> float:
+def calculate_match_score(
+    candidate: SubtitleCandidate, video: VideoInfo, target_lang: str = "en"
+) -> float:
     score = 0.0
 
     # 0. Embedded / Internal Subtitles in Video (guaranteed instant 100% sync!)
@@ -50,8 +52,8 @@ def calculate_match_score(candidate: SubtitleCandidate, video: VideoInfo) -> flo
     if candidate.hash_matched:
         score += 150.0
 
-    # 2. Language: Turkish priority
-    if candidate.is_turkish:
+    # 2. Language match priority
+    if candidate.matches_lang(target_lang):
         score += 30.0
 
     # 3. Title match & Spin-off / Different show filter
@@ -226,10 +228,12 @@ def calculate_match_score(candidate: SubtitleCandidate, video: VideoInfo) -> flo
     return round(score, 1)
 
 
-def rank_candidates(candidates: List[SubtitleCandidate], video: VideoInfo) -> List[SubtitleCandidate]:
+def rank_candidates(
+    candidates: List[SubtitleCandidate], video: VideoInfo, target_lang: str = "en"
+) -> List[SubtitleCandidate]:
     """Calculates scores for all candidates and sorts them from best to worst."""
     for c in candidates:
-        c.score = calculate_match_score(c, video)
+        c.score = calculate_match_score(c, video, target_lang=target_lang)
 
     # Sort descending by score, then by downloads
     return sorted(candidates, key=lambda c: (c.score, c.downloads), reverse=True)

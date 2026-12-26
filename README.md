@@ -2,7 +2,7 @@
 
 [![Python Version](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/)
 
-**subfetch** is a smart command-line (CLI) tool focused on **synchronized Turkish subtitles** for movies and TV shows, combining embedded subtitle extraction, **TurkceAltyazi.org**, and global subtitle pools (**Subliminal / OpenSubtitles / BSPlayer / Podnapisi**).
+**subfetch** is a smart **multi-language** command-line (CLI) tool for downloading synchronized subtitles for movies and TV shows. It defaults to **English (`en`)**, offers first-class **Turkish (`tr`)** support (including **TurkceAltyazi.org** and UTF-8/mojibake repair), and supports any ISO 639-1 language via `-l` / `--lang` by combining embedded subtitle extraction with global subtitle pools (**OpenSubtitles / Podnapisi / BSPlayer / Subliminal**).
 
 It resolves IMDb IDs and analyzes video filenames, parent folder context, and stream metadata (`FPS`, `1080p`, `x265`, `Joy`, `PSA`, `FLUX`, `RARBG`, etc.) to score candidates by release group and frame rate, automatically picking the best synchronized subtitle and converting every file to clean **UTF-8** with automatic mojibake repair.
 
@@ -12,13 +12,13 @@ It resolves IMDb IDs and analyzes video filenames, parent folder context, and st
 
 | Feature | Subliminal / Other Tools | **subfetch (v0.4.0)** |
 | :--- | :---: | :---: |
-| **Embedded Subtitle Extraction** | ❌ None | **Yes (Extracts internal Turkish tracks from MKV/MP4 to `.srt`)** |
+| **Multi-Language Support** | ⚠️ Varying provider coverage | **Yes (Defaults to English `en`, any ISO 639-1 via `-l`, first-class Turkish `tr`)** |
+| **Embedded Subtitle Extraction** | ❌ None | **Yes (Extracts internal matching language tracks from MKV/MP4 to `.srt`)** |
 | **Smart IMDb ID Lookup** | ❌ Title-only search | **Yes (Exact IMDb ID cross-matching)** |
-| **TurkceAltyazi.org Support** | ❌ None | **Yes (Direct & Free)** |
-| **Multi-Provider Pool** | ⚠️ Manual per-provider setup | **Yes (Embedded + TurkceAltyazi + OpenSubtitles + BSPlayer + Podnapisi)** |
-| **Turkish Subtitle Focus** | ⚠️ Global (TR translations often missing) | **100% Turkish-Focused** |
+| **TurkceAltyazi.org Support** | ❌ None | **Yes (Direct & Free for Turkish `tr`)** |
+| **Multi-Provider Pool** | ⚠️ Manual per-provider setup | **Yes (Embedded + OpenSubtitles + Podnapisi + BSPlayer + TurkceAltyazi)** |
 | **Synchronization Engine** | ⚪ Hash / Basic Matching Only | **Advanced Scoring Engine (HDTV Penalty, P2P Re-Encode Matching, Real FPS)** |
-| **Character Encoding** | ⚠️ Frequent broken characters (`ş, ğ, ı`) | **Automatic Clean UTF-8 & Mojibake Repair** |
+| **Character Encoding** | ⚠️ Frequent broken characters (`ş, ğ, ı`, diacritics) | **Automatic Clean UTF-8 & Mojibake Repair** |
 | **Folder & Stream Analysis** | ⚪ Filename only | **Parent Directory Context + `pymediainfo` Real FPS Detection** |
 | **Archive (`.zip`) Handling** | ⚠️ Sometimes requires manual extraction | **Automatic Extraction & Renaming** |
 | **CLI Experience (UX)** | ⚪ Plain terminal output | **Rich Colored Tables & Interactive Selection Menu** |
@@ -123,8 +123,8 @@ git pull
 
 Open a terminal and navigate to the directory containing your movies or TV shows:
 
-### 1. Scan All Videos in the Current Directory (Subliminal-Style)
-Scans all video files in the folder and downloads missing Turkish subtitles:
+### 1. Scan All Videos in the Current Directory (Default: English)
+Scans all video files in the folder and downloads missing English (`en`) subtitles by default:
 ```bash
 subfetch .
 # or
@@ -133,18 +133,31 @@ subfetch download .
 *(Note: Even without `.`, the current directory is scanned by default: `subfetch`)*
 
 ### 2. Automatic Mode (`-a` / `--auto`)
-Automatically selects and downloads the highest-scoring (best-matching) subtitle without prompting:
+Automatically selects and downloads the highest-scoring (best-matching) English subtitle without prompting:
 ```bash
 subfetch download . -a
 ```
 
-### 3. Recursive Directory Scan (`-r` / `--recursive`)
+### 3. Choosing a Language (`-l` / `--lang`)
+Specify any ISO 639-1 language code (e.g. `en`, `tr`, `de`, `fr`, `es`):
+```bash
+# Download Turkish subtitles (uses Embedded + TurkceAltyazi.org + global providers)
+subfetch download . -l tr -a
+
+# Download English subtitles for a single movie
+subfetch download "Inception.2010.mkv" -l en -a
+
+# Download German subtitles recursively across subdirectories
+subfetch download . -l de -a -r
+```
+
+### 4. Recursive Directory Scan (`-r` / `--recursive`)
 Scans nested subdirectories as well (ideal for TV show libraries like `Show/Season 1/...`):
 ```bash
 subfetch download . -a -r
 ```
 
-### 4. Download for a Single Video File
+### 5. Download for a Single Video File
 ```bash
 # With interactive selection menu
 subfetch download "Severance.S02E01.1080p.WEB.H264-FLUX.mkv"
@@ -153,7 +166,7 @@ subfetch download "Severance.S02E01.1080p.WEB.H264-FLUX.mkv"
 subfetch download "Inception.2010.1080p.BluRay.x264-REFiNED.mkv" -a
 ```
 
-### 5. Scan a Specific Directory
+### 6. Scan a Specific Directory
 ```bash
 subfetch download "D:\Movies" -a
 # On Linux:
@@ -167,10 +180,11 @@ subfetch download "/media/hdd/movies" -a
 | Parameter | Shortcut | Description |
 | :--- | :---: | :--- |
 | `target` | *(Argument)* | Folder, file path, or movie title to scan. (Default: `.`) |
+| `--lang` | `-l` | Subtitle language as an ISO 639-1 code (Default: `en`, e.g. `en`, `tr`, `de`, `fr`, `es`). |
 | `--auto` | `-a` | Automatically downloads the highest-scoring match without prompting. |
 | `--recursive` | `-r` | Scans subdirectories recursively when a folder is provided. |
 | `--force` | `-f` | Re-downloads and overwrites subtitles even if one already exists. |
-| `--no-suffix` | | Saves directly as `video.srt` instead of `video.tr.srt`. |
+| `--no-suffix` | | Saves directly as `video.srt` instead of `video.<lang>.srt`. |
 | `--help` | | Displays the help message and usage details. |
 
 ---

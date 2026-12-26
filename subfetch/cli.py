@@ -26,7 +26,7 @@ if sys.platform == "win32":
 
 app = typer.Typer(
     name="subfetch",
-    help="Smart CLI tool focused on Turkish subtitles.",
+    help="Smart multi-language CLI tool for downloading synchronized subtitles.",
     add_completion=False,
 )
 console = Console(safe_box=True)
@@ -44,7 +44,7 @@ def main_callback(
         None, "-v", "--version", callback=version_callback, is_eager=True, help="Show version information."
     ),
 ):
-    """Smart CLI tool focused on Turkish subtitles."""
+    """Smart multi-language CLI tool for downloading synchronized subtitles."""
     pass
 
 
@@ -85,7 +85,8 @@ def process_single_video(
     video: VideoInfo,
     auto: bool = False,
     force: bool = False,
-    no_suffix: bool = False
+    no_suffix: bool = False,
+    lang: str = "en",
 ) -> bool:
     console.print()
     meta_lines = [
@@ -119,7 +120,11 @@ def process_single_video(
 
     # Check if subtitle already exists
     if video.path:
-        suffixes_to_check = [".srt", ".ass", ".vtt"] if no_suffix else [".tr.srt", ".tr.ass", ".tr.vtt", ".srt"]
+        suffixes_to_check = (
+            [".srt", ".ass", ".vtt"]
+            if no_suffix
+            else [f".{lang}.srt", f".{lang}.ass", f".{lang}.vtt", ".srt"]
+        )
         existing_sub = None
         for sfx in suffixes_to_check:
             cand = video.path.with_suffix(sfx)
@@ -132,11 +137,19 @@ def process_single_video(
             )
             return True
 
-    with console.status("[bold green]Searching for synced Turkish subtitles (Embedded + TurkceAltyazi + OpenSubtitles + BSPlayer)...[/bold green]", spinner="dots"):
-        candidates = manager.find_subtitles(video)
+    providers_label = (
+        "Embedded + TurkceAltyazi + OpenSubtitles + BSPlayer + Podnapisi"
+        if lang in ("tr", "en")
+        else "Embedded + OpenSubtitles + BSPlayer + Podnapisi"
+    )
+    with console.status(
+        f"[bold green]Searching for {lang.upper()} subtitles ({providers_label})...[/bold green]",
+        spinner="dots",
+    ):
+        candidates = manager.find_subtitles(video, lang=lang)
 
     if not candidates:
-        console.print("[red][X] No matching Turkish subtitles found.[/red]")
+        console.print(f"[red][X] No matching {lang.upper()} subtitles found.[/red]")
         return False
 
     console.print(f"[green][V] Found {len(candidates)} subtitle(s).[/green]")
@@ -216,7 +229,8 @@ def process_single_video(
         res = manager.download_and_save(
             candidate=selected_candidate,
             video=video,
-            add_language_suffix=not no_suffix
+            add_language_suffix=not no_suffix,
+            lang=lang,
         )
 
     if res.success and res.subtitle_path:
@@ -227,16 +241,17 @@ def process_single_video(
         return False
 
 
-@app.command(name="download", help="Download Turkish subtitles for a video file, directory, or title query.")
+@app.command(name="download", help="Download synchronized subtitles for a video file, directory, or title query.")
 def download(
     target: str = typer.Argument(".", help="Video file path, directory, or search query (default: current directory '.')."),
+    lang: str = typer.Option("en", "-l", "--lang", help="Target subtitle language code (e.g. en, tr, de, fr, es). Default: en."),
     auto: bool = typer.Option(False, "-a", "--auto", help="Automatically download the highest-scoring subtitle without prompting."),
     force: bool = typer.Option(False, "-f", "--force", help="Overwrite existing subtitle files."),
     recursive: bool = typer.Option(False, "-r", "--recursive", help="Scan subdirectories recursively when a directory is given."),
-    no_suffix: bool = typer.Option(False, "--no-suffix", help="Save directly as '.srt' instead of '.tr.srt'."),
-    lang: Optional[str] = typer.Option(None, "-l", "--lang", hidden=True, help="Optional language parameter for compatibility."),
+    no_suffix: bool = typer.Option(False, "--no-suffix", help="Save directly as '.srt' instead of '.<lang>.srt'"),
     version: Optional[bool] = typer.Option(None, "-v", "--version", callback=version_callback, is_eager=True),
 ):
+    lang_code = lang.strip().lower() or "en"
     target_path = Path(target)
     manager = SubtitleManager()
 
@@ -257,7 +272,7 @@ def download(
         try:
             for vfile in video_files:
                 v_info = parse_video(vfile)
-                ok = process_single_video(manager, v_info, auto=auto, force=force, no_suffix=no_suffix)
+                ok = process_single_video(manager, v_info, auto=auto, force=force, no_suffix=no_suffix, lang=lang_code)
                 if ok:
                     success_count += 1
         except KeyboardInterrupt:
@@ -270,12 +285,12 @@ def download(
     # Case 2: Single existing video file
     if target_path.exists() and target_path.is_file():
         v_info = parse_video(target_path)
-        process_single_video(manager, v_info, auto=auto, force=force, no_suffix=no_suffix)
+        process_single_video(manager, v_info, auto=auto, force=force, no_suffix=no_suffix, lang=lang_code)
         return
 
     # Case 3: Title query string (e.g. "Severance S02E01" or "Inception 2010")
     v_info = parse_video(target)
-    process_single_video(manager, v_info, auto=auto, force=force, no_suffix=no_suffix)
+    process_single_video(manager, v_info, auto=auto, force=force, no_suffix=no_suffix, lang=lang_code)
 
 
 def main():
