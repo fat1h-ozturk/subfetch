@@ -35,7 +35,7 @@ class TurkceAltyaziProvider(BaseProvider):
 
     def search(self, video: VideoInfo, lang: str = "en") -> List[SubtitleCandidate]:
         norm_lang = normalize_language(lang) or "en"
-        if norm_lang not in ("tr", "en"):
+        if norm_lang != "tr":
             return []
 
         candidates: List[SubtitleCandidate] = []

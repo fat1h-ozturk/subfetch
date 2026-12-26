@@ -139,7 +139,7 @@ def process_single_video(
 
     providers_label = (
         "Embedded + TurkceAltyazi + OpenSubtitles + BSPlayer + Podnapisi"
-        if lang in ("tr", "en")
+        if lang == "tr"
         else "Embedded + OpenSubtitles + BSPlayer + Podnapisi"
     )
     with console.status(
