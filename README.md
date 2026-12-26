@@ -1,4 +1,4 @@
-# subfetch 🎬
+# subfetch
 
 [![Python Version](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/)
 
@@ -8,28 +8,28 @@ It resolves IMDb IDs and analyzes video filenames, parent folder context, and st
 
 ---
 
-## 🎯 Why subfetch?
+## Why subfetch?
 
 | Feature | Subliminal / Other Tools | **subfetch (v0.4.0)** |
 | :--- | :---: | :---: |
-| **Multi-Language Support** | ⚠️ Varying provider coverage | **Yes (Defaults to English `en`, any ISO 639-1 via `-l`, first-class Turkish `tr`)** |
-| **Embedded Subtitle Extraction** | ❌ None | **Yes (Extracts internal matching language tracks from MKV/MP4 to `.srt`)** |
-| **Smart IMDb ID Lookup** | ❌ Title-only search | **Yes (Exact IMDb ID cross-matching)** |
-| **TurkceAltyazi.org Support** | ❌ None | **Yes (Direct & Free for Turkish `tr`)** |
-| **Multi-Provider Pool** | ⚠️ Manual per-provider setup | **Yes (Embedded + OpenSubtitles + Podnapisi + BSPlayer + TurkceAltyazi)** |
-| **Synchronization Engine** | ⚪ Hash / Basic Matching Only | **Advanced Scoring Engine (HDTV Penalty, P2P Re-Encode Matching, Real FPS)** |
-| **Character Encoding** | ⚠️ Frequent broken characters (`ş, ğ, ı`, diacritics) | **Automatic Clean UTF-8 & Mojibake Repair** |
-| **Folder & Stream Analysis** | ⚪ Filename only | **Parent Directory Context + `pymediainfo` Real FPS Detection** |
-| **Archive (`.zip`) Handling** | ⚠️ Sometimes requires manual extraction | **Automatic Extraction & Renaming** |
-| **CLI Experience (UX)** | ⚪ Plain terminal output | **Rich Colored Tables & Interactive Selection Menu** |
+| **Multi-Language Support** | Varying provider coverage | **Yes (Defaults to English `en`, any ISO 639-1 via `-l`, first-class Turkish `tr`)** |
+| **Embedded Subtitle Extraction** | None | **Yes (Extracts internal matching language tracks from MKV/MP4 to `.srt`)** |
+| **Smart IMDb ID Lookup** | Title-only search | **Yes (Exact IMDb ID cross-matching)** |
+| **TurkceAltyazi.org Support** | None | **Yes (Direct & Free for Turkish `tr`)** |
+| **Multi-Provider Pool** | Manual per-provider setup | **Yes (Embedded + OpenSubtitles + Podnapisi + BSPlayer + TurkceAltyazi)** |
+| **Synchronization Engine** | Hash / Basic Matching Only | **Advanced Scoring Engine (HDTV Penalty, P2P Re-Encode Matching, Real FPS)** |
+| **Character Encoding** | Frequent broken characters (`ş, ğ, ı`, diacritics) | **Automatic Clean UTF-8 & Mojibake Repair** |
+| **Folder & Stream Analysis** | Filename only | **Parent Directory Context + `pymediainfo` Real FPS Detection** |
+| **Archive (`.zip`) Handling** | Sometimes requires manual extraction | **Automatic Extraction & Renaming** |
+| **CLI Experience (UX)** | Plain terminal output | **Rich Colored Tables & Interactive Selection Menu** |
 
 ---
 
-## 📦 Installation
+## Installation
 
 Make sure you have Python 3.9 or newer installed on your system.
 
-### 🪟 Windows Installation
+### Windows Installation
 
 #### Method 1: Install with `pipx` (Isolated & Cleanest)
 `pipx` installs CLI tools in their own isolated environments without affecting other system Python packages:
@@ -62,7 +62,7 @@ python -m pip install -e .
 
 ---
 
-### 🐧 Linux (Ubuntu / Debian / Arch / Fedora) Installation
+### Linux (Ubuntu / Debian / Arch / Fedora) Installation
 
 On modern Linux distributions (PEP 668 - Externally Managed Environment), the cleanest way to run CLI tools is via **`pipx`** or a user-level (`--user`) installation:
 
@@ -94,7 +94,7 @@ python3 -m pip install --user -e .
 
 ---
 
-### 🔄 Updating
+### Updating
 
 When a new release or update is available, you can upgrade using the commands below:
 
@@ -119,7 +119,7 @@ git pull
 
 ---
 
-## 🚀 Usage
+## Usage
 
 Open a terminal and navigate to the directory containing your movies or TV shows:
 
@@ -169,7 +169,7 @@ subfetch download "/media/hdd/movies" -a
 
 ---
 
-## ⚙️ Parameters & Options
+## Parameters & Options
 
 | Parameter | Shortcut | Description |
 | :--- | :---: | :--- |
@@ -182,7 +182,7 @@ subfetch download "/media/hdd/movies" -a
 
 ---
 
-## 🔑 OpenSubtitles Support (Optional)
+## OpenSubtitles Support (Optional)
 
 TurkceAltyazi.org works out of the box with no API key or account required.
 
@@ -201,7 +201,7 @@ set OPENSUBTITLES_API_KEY=your-api-key
 
 ---
 
-## 🛠 Contributing
+## Contributing
 
 1. Fork this repository.
 2. Create a feature branch (`git checkout -b feature/new-feature`).
