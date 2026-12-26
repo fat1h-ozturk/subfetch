@@ -2,10 +2,10 @@ import math
 import re
 from typing import List
 
-from sub_indir.core.models import SubtitleCandidate, VideoInfo
+from subfetch.core.models import SubtitleCandidate, VideoInfo
 
 
-# Normalized source matching map — covers guessit output variations
+# Normalized source matching map - covers guessit output variations
 # and common release group naming conventions
 SOURCE_MAP = {
     "WEB":  ["WEB", "WEBRIP", "WEB-DL", "WEBDL", "NETRIP", "NF", "AMZN", "ATVP", "DSNP", "HMAX", "PCOK", "STAN"],
@@ -159,7 +159,7 @@ def calculate_match_score(candidate: SubtitleCandidate, video: VideoInfo) -> flo
         elif candidate_is_web_or_blu:
             score -= 30.0
 
-    # 6. Source Matching — expanded with SOURCE_MAP
+    # 6. Source Matching (expanded with SOURCE_MAP)
     if video.source:
         video_source_key = _normalize_source(video.source)
         matched = False
@@ -192,7 +192,7 @@ def calculate_match_score(candidate: SubtitleCandidate, video: VideoInfo) -> flo
         if any(cv in rel_clean for cv in codec_variants):
             score += 5.0
 
-    # 9. FPS Matching — crucial for preventing drift!
+    # 9. FPS Matching (crucial for preventing drift!)
     cand_fps = None
     if candidate.fps:
         try:

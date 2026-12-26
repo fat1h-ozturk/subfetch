@@ -1,72 +1,72 @@
-# sub-indir 🎬
+# subfetch 🎬
 
 [![Python Version](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/)
 
-**sub-indir**, yabancı dizi ve filmler için **yalnızca Türkçe altyazılara odaklanan**, Subliminal'in tüm gücünü ve Türkiye'nin yerel kaynaklarını bir araya getiren akıllı bir komut satırı (CLI) aracıdır.
+**subfetch** is a smart command-line (CLI) tool focused on **synchronized Turkish subtitles** for movies and TV shows, combining embedded subtitle extraction, **TurkceAltyazi.org**, and global subtitle pools (**Subliminal / OpenSubtitles / BSPlayer / Podnapisi**).
 
-Türkiye'deki en zengin altyazı kaynağı olan **TurkceAltyazi.org** ve küresel altyazı havuzlarını (**Subliminal / OpenSubtitles / Podnapisi**) aynı anda tarar. Video dosyanızın başlıklarını, klasör yolunu ve akış meta verilerini (`FPS`, `1080p`, `x265`, `Joy`, `PSA`, `FLUX`, `RARBG` vb.) analiz ederek **tam senkron altyazıyı** otomatik seçer ve tüm dosyaları kayıpsız şekilde **UTF-8'e** dönüştürür.
+It resolves IMDb IDs and analyzes video filenames, parent folder context, and stream metadata (`FPS`, `1080p`, `x265`, `Joy`, `PSA`, `FLUX`, `RARBG`, etc.) to score candidates by release group and frame rate, automatically picking the best synchronized subtitle and converting every file to clean **UTF-8** with automatic mojibake repair.
 
 ---
 
-## 🎯 Neden sub-indir?
+## 🎯 Why subfetch?
 
-| Özellik | Subliminal / Diğer Araçlar | **sub-indir (v0.4.0)** |
+| Feature | Subliminal / Other Tools | **subfetch (v0.4.0)** |
 | :--- | :---: | :---: |
-| **Gömülü (Dahili) Altyazı Çıkarma** | ❌ Yok |  **Var (MKV/MP4 içi Türkçe akışı .srt'ye aktarma)** |
-| **IMDb ID ile Akıllı Arama** | ❌ Sadece İsim |  **Var (Nokta atışı IMDb ID çapraz sorgulama)** |
-| **TurkceAltyazi.org Desteği** | ❌ Yok |  **Var (Doğrudan & Ücretsiz)** |
-| **Çoklu Sağlayıcı Havuzu** | ⚠️ Tek tek yapılandırma |  **Var (Gömülü + TurkceAltyazi + OpenSubtitles + BSPlayer + Podnapisi)** |
-| **Türkçe Odaklılık** | ⚠️ Global (TR çeviriler genelde eksik) |  **%100 Türkçe Odaklı** |
-| **Senkronizasyon Motoru** | ⚪ Yalnızca Hash / Basit Eşleşme |  **Gelişmiş Uyum Motoru (HDTV Cezası, P2P Re-Encode Uyum, Gerçek FPS)** |
-| **Karakter Kodlaması (Encoding)** | ⚠️ Sık sık bozuk karakterler (`ş, ğ, ı`) |  **Otomatik Kusursuz UTF-8 & Mojibake Onarımı** |
-| **Klasör & Akış Analizi** | ⚪ Sadece dosya adı |  **Üst Dizin + `pymediainfo` Gerçek FPS Okuma** |
-| **Arşiv (.zip) Yönetimi** | ⚠️ Bazen elle açmak gerekir |  **Otomatik Açıp İsimlendirir** |
-| **Arayüz (CLI UX)** | ⚪ Basit terminal çıktısı |  **Renkli Tablolar & İnteraktif Seçim Menüsü** |
+| **Embedded Subtitle Extraction** | ❌ None | **Yes (Extracts internal Turkish tracks from MKV/MP4 to `.srt`)** |
+| **Smart IMDb ID Lookup** | ❌ Title-only search | **Yes (Exact IMDb ID cross-matching)** |
+| **TurkceAltyazi.org Support** | ❌ None | **Yes (Direct & Free)** |
+| **Multi-Provider Pool** | ⚠️ Manual per-provider setup | **Yes (Embedded + TurkceAltyazi + OpenSubtitles + BSPlayer + Podnapisi)** |
+| **Turkish Subtitle Focus** | ⚠️ Global (TR translations often missing) | **100% Turkish-Focused** |
+| **Synchronization Engine** | ⚪ Hash / Basic Matching Only | **Advanced Scoring Engine (HDTV Penalty, P2P Re-Encode Matching, Real FPS)** |
+| **Character Encoding** | ⚠️ Frequent broken characters (`ş, ğ, ı`) | **Automatic Clean UTF-8 & Mojibake Repair** |
+| **Folder & Stream Analysis** | ⚪ Filename only | **Parent Directory Context + `pymediainfo` Real FPS Detection** |
+| **Archive (`.zip`) Handling** | ⚠️ Sometimes requires manual extraction | **Automatic Extraction & Renaming** |
+| **CLI Experience (UX)** | ⚪ Plain terminal output | **Rich Colored Tables & Interactive Selection Menu** |
 
 ---
 
-## 📦 Kurulum (Installation)
+## 📦 Installation
 
-Sisteminizde Python 3.9 veya daha yeni bir sürümün yüklü olduğundan emin olun.
+Make sure you have Python 3.9 or newer installed on your system.
 
-### 🪟 Windows İçin Kurulum
+### 🪟 Windows Installation
 
-#### Yöntem 1: `pipx` ile Kurulum (İzole & En Temiz Yol)
-`pipx`, CLI araçlarını sistemdeki diğer Python paketlerini etkilemeden kendi izole ortamında kurar:
+#### Method 1: Install with `pipx` (Isolated & Cleanest)
+`pipx` installs CLI tools in their own isolated environments without affecting other system Python packages:
 
 ```powershell
-# 1. pipx'i yükleyin ve PATH'e ekleyin (Eğer zaten yüklü değilse)
+# 1. Install pipx and add it to PATH (if not already installed)
 python -m pip install --user pipx
 pipx ensurepath
 
-# (Terminali kapatıp yeniden açın, ardından repoyu klonlayıp kurun:)
-git clone https://github.com/fat1h-ozturk/sub-indir.git
-cd sub-indir
+# (Close and reopen your terminal, then clone the repository and install:)
+git clone https://github.com/fat1h-ozturk/subfetch.git
+cd subfetch
 pipx install .
 ```
-*(Alternatif olarak doğrudan repoyu klonlamadan tek komutla da kurabilirsiniz: `pipx install git+https://github.com/fat1h-ozturk/sub-indir.git`)*
+*(Alternatively, you can install directly without cloning in a single command: `pipx install git+https://github.com/fat1h-ozturk/subfetch.git`)*
 
-#### Yöntem 2: Standart `pip` ile Kurulum (Hızlı & Pratik)
-Terminali (PowerShell veya CMD) açın ve projeyi kurun:
+#### Method 2: Install with Standard `pip` (Quick & Practical)
+Open your terminal (PowerShell or CMD) and install the project:
 
 ```powershell
-# 1. Repoyu klonlayın
-git clone https://github.com/fat1h-ozturk/sub-indir.git
-cd sub-indir
+# 1. Clone the repository
+git clone https://github.com/fat1h-ozturk/subfetch.git
+cd subfetch
 
-# 2. Sistem genelinde (Global) CLI olarak kurun
+# 2. Install as a global CLI tool
 python -m pip install -e .
 ```
 > [!TIP]
-> Kurulum tamamlandığında artık herhangi bir sanal ortam açmanıza gerek kalmadan bilgisayarınızın her yerinden doğrudan `sub-indir` komutunu çalıştırabilirsiniz.
+> Once installation is complete, you can run `subfetch` directly from anywhere on your machine without activating a virtual environment.
 
 ---
 
-### 🐧 Linux (Ubuntu / Debian / Arch / Fedora) İçin Kurulum
+### 🐧 Linux (Ubuntu / Debian / Arch / Fedora) Installation
 
-Modern Linux dağıtımlarında (PEP 668 - Externally Managed Environment) CLI araçlarını izole çalıştırmak için en temiz yöntem **`pipx`** veya kullanıcı dizinine (`--user`) kurmaktır:
+On modern Linux distributions (PEP 668 - Externally Managed Environment), the cleanest way to run CLI tools is via **`pipx`** or a user-level (`--user`) installation:
 
-#### Yöntem A: `pipx` ile Kurulum (En Temiz Yol)
+#### Method A: Install with `pipx` (Cleanest)
 ```bash
 # Ubuntu / Debian
 sudo apt update && sudo apt install -y python3-pip pipx git
@@ -76,129 +76,128 @@ pipx ensurepath
 sudo pacman -S python-pipx git
 pipx ensurepath
 
-# Repoyu klonlayıp kurun
-git clone https://github.com/fat1h-ozturk/sub-indir.git
-cd sub-indir
+# Clone the repository and install
+git clone https://github.com/fat1h-ozturk/subfetch.git
+cd subfetch
 pipx install .
 ```
 
-#### Yöntem B: Standart `pip` ile Kurulum
+#### Method B: Install with Standard `pip`
 ```bash
-git clone https://github.com/fat1h-ozturk/sub-indir.git
-cd sub-indir
+git clone https://github.com/fat1h-ozturk/subfetch.git
+cd subfetch
 
-# Kullanıcı ortamına kurun
+# Install into your user environment
 python3 -m pip install --user -e .
 ```
-*(Eğer `~/.local/bin` PATH'inizde değilse `export PATH="$HOME/.local/bin:$PATH"` ekleyin).*
+*(If `~/.local/bin` is not in your PATH, add `export PATH="$HOME/.local/bin:$PATH"` to your shell profile.)*
 
 ---
 
-### 🔄 Güncelleme (Nasıl Güncellenir?)
+### 🔄 Updating
 
-Projede yeni bir sürüm çıktığında veya değişiklik yapıldığında kullanıcılar şu komutlarla kolayca güncelleyebilir:
+When a new release or update is available, you can upgrade using the commands below:
 
-#### 1. `pipx` ile kuranlar için:
+#### 1. If installed with `pipx`:
 ```bash
-# Doğrudan repodan kurduysanız:
-pipx install --force git+https://github.com/fat1h-ozturk/sub-indir.git
+# If installed directly from the repository:
+pipx install --force git+https://github.com/fat1h-ozturk/subfetch.git
 
-# Klonlanan klasörden kurduysanız:
-cd sub-indir
+# If installed from a local clone:
+cd subfetch
 git pull
 pipx install --force .
 ```
 
-#### 2. Standart `pip` (`-e .`) ile kuranlar için:
-Projeyi `-e` (editable) parametresiyle kuranların yeniden kurulum yapmasına gerek yoktur; repoyu çekmeleri yeterlidir:
+#### 2. If installed with standard `pip` (`-e .`):
+Because the package is installed in editable mode, you only need to pull the latest changes:
 ```bash
-cd sub-indir
+cd subfetch
 git pull
 ```
-*(Yeni bağımlılıklar eklendiyse: `pip install -e .`)*
+*(If new dependencies were added, run `pip install -e .`)*
 
 ---
 
-## 🚀 Kullanım (Usage)
+## 🚀 Usage
 
-Herhangi bir terminal penceresinde filmlerinizin/dizilerinizin olduğu dizine gidin:
+Open a terminal and navigate to the directory containing your movies or TV shows:
 
-### 1. Bulunulan Dizindeki Tüm Videoları Tarama (Subliminal Benzeri)
-Klasördeki tüm video dosyalarını tarar ve eksik Türkçe altyazıları otomatik indirir:
+### 1. Scan All Videos in the Current Directory (Subliminal-Style)
+Scans all video files in the folder and downloads missing Turkish subtitles:
 ```bash
-sub-indir .
-# veya
-sub-indir download .
+subfetch .
+# or
+subfetch download .
 ```
-*(Not: `.` yazmasanız bile varsayılan olarak bulunulan klasör taranır: `sub-indir`)*
+*(Note: Even without `.`, the current directory is scanned by default: `subfetch`)*
 
-### 2. Otomatik Mod (`-a` / `--auto`)
-Kullanıcıya sormadan en yüksek puanlı (en uyumlu) altyazıyı otomatik seçip indirir:
+### 2. Automatic Mode (`-a` / `--auto`)
+Automatically selects and downloads the highest-scoring (best-matching) subtitle without prompting:
 ```bash
-sub-indir download . -a
-```
-
-### 3. Alt Klasörleri de Taramak İçin (`-r` / `--recursive`)
-Dizi arşivlerinizde sezon klasörleri (`Dizi/Sezon 1/...`) varsa alt klasörleri de derinlemesine tarar:
-```bash
-sub-indir download . -a -r
+subfetch download . -a
 ```
 
-### 4. Tek Bir Video Dosyası İçin İndirme
+### 3. Recursive Directory Scan (`-r` / `--recursive`)
+Scans nested subdirectories as well (ideal for TV show libraries like `Show/Season 1/...`):
 ```bash
-# İnteraktif seçim menüsüyle
-sub-indir download "Severance.S02E01.1080p.WEB.H264-FLUX.mkv"
-
-# Otomatik en iyi eşleşmeyi indir
-sub-indir download "Inception.2010.1080p.BluRay.x264-REFiNED.mkv" -a
+subfetch download . -a -r
 ```
 
-### 5. Başka Bir Klasörü Belirterek Tarama
+### 4. Download for a Single Video File
 ```bash
-sub-indir download "D:\Filmler" -a
-# Linux için:
-sub-indir download "/media/hdd/filmler" -a
+# With interactive selection menu
+subfetch download "Severance.S02E01.1080p.WEB.H264-FLUX.mkv"
+
+# Automatically download the best match
+subfetch download "Inception.2010.1080p.BluRay.x264-REFiNED.mkv" -a
+```
+
+### 5. Scan a Specific Directory
+```bash
+subfetch download "D:\Movies" -a
+# On Linux:
+subfetch download "/media/hdd/movies" -a
 ```
 
 ---
 
-## ⚙️ Parametreler ve Seçenekler
+## ⚙️ Parameters & Options
 
-| Parametre | Kısayol | Açıklama |
+| Parameter | Shortcut | Description |
 | :--- | :---: | :--- |
-| `target` | *(Argüman)* | Taranacak klasör, dosya yolu veya film adı. (Varsayılan: `.`) |
-| `--auto` | `-a` | Soru sormadan en yüksek puanlı eşleşmeyi otomatik indirir. |
-| `--recursive` | `-r` | Klasör belirtildiğinde alt klasörleri de derinlemesine tarar. |
-| `--force` | `-f` | Altyazı dosyası zaten mevcut olsa bile tekrar indirip üzerine yazar. |
-| `--no-suffix` | | `video.tr.srt` yerine doğrudan `video.srt` olarak kaydeder. |
-| `--help` | | Yardım mesajını ve kullanım detaylarını gösterir. |
+| `target` | *(Argument)* | Folder, file path, or movie title to scan. (Default: `.`) |
+| `--auto` | `-a` | Automatically downloads the highest-scoring match without prompting. |
+| `--recursive` | `-r` | Scans subdirectories recursively when a folder is provided. |
+| `--force` | `-f` | Re-downloads and overwrites subtitles even if one already exists. |
+| `--no-suffix` | | Saves directly as `video.srt` instead of `video.tr.srt`. |
+| `--help` | | Displays the help message and usage details. |
 
 ---
 
-## 🔑 OpenSubtitles Desteği (Opsiyonel)
+## 🔑 OpenSubtitles Support (Optional)
 
-TurkceAltyazi.org herhangi bir API anahtarı veya üyelik gerektirmez ve doğrudan çalışır. 
+TurkceAltyazi.org works out of the box with no API key or account required.
 
-Dilerseniz ek kaynak olarak **OpenSubtitles.com** v3 REST API'sini de kullanabilirsiniz. [OpenSubtitles.com](https://www.opensubtitles.com)'dan ücretsiz aldığınız API anahtarını ortam değişkeni olarak tanımlamanız yeterlidir:
+If you would like to enable **OpenSubtitles.com** v3 REST API as an additional provider, get a free API key from [OpenSubtitles.com](https://www.opensubtitles.com) and set it as an environment variable:
 
 ```bash
 # Linux / macOS (Bash / Zsh):
-export OPENSUBTITLES_API_KEY="anahtariniz"
+export OPENSUBTITLES_API_KEY="your-api-key"
 
 # Windows (PowerShell):
-$env:OPENSUBTITLES_API_KEY="anahtariniz"
+$env:OPENSUBTITLES_API_KEY="your-api-key"
 
 # Windows (CMD):
-set OPENSUBTITLES_API_KEY=anahtariniz
+set OPENSUBTITLES_API_KEY=your-api-key
 ```
 
 ---
 
-## 🛠 Katkıda Bulunma
+## 🛠 Contributing
 
-1. Bu depoyu Fork edin.
-2. Yeni özellik için branch açın (`git checkout -b feature/yeni-ozellik`).
-3. Değişikliklerinizi commit edin (`git commit -m 'feat: Yeni özellik eklendi'`).
-4. Branch'inizi push edin (`git push origin feature/yeni-ozellik`).
-5. Bir Pull Request (PR) oluşturun.
-
+1. Fork this repository.
+2. Create a feature branch (`git checkout -b feature/new-feature`).
+3. Commit your changes (`git commit -m 'feat: Add new feature'`).
+4. Push your branch (`git push origin feature/new-feature`).
+5. Open a Pull Request (PR).

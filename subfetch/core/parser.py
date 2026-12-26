@@ -3,7 +3,7 @@ import struct
 from typing import Optional, Union, Dict, Any
 from guessit import guessit
 
-from sub_indir.core.models import VideoInfo
+from subfetch.core.models import VideoInfo
 
 
 VIDEO_EXTENSIONS = {

@@ -4,8 +4,8 @@ import subprocess
 from pathlib import Path
 from typing import List
 
-from sub_indir.core.models import SubtitleCandidate, VideoInfo
-from sub_indir.providers.base import BaseProvider
+from subfetch.core.models import SubtitleCandidate, VideoInfo
+from subfetch.providers.base import BaseProvider
 
 logger = logging.getLogger(__name__)
 
@@ -71,7 +71,7 @@ class EmbeddedSubtitleProvider(BaseProvider):
                     continue
 
                 # Construct descriptive release info
-                desc_parts = [f"Dahili Akış #{current_stream_idx}", fmt]
+                desc_parts = [f"Embedded Stream #{current_stream_idx}", fmt]
                 if title:
                     desc_parts.append(title)
                 if getattr(track, "forced", "No") == "Yes":
@@ -83,12 +83,12 @@ class EmbeddedSubtitleProvider(BaseProvider):
                     SubtitleCandidate(
                         provider=self.name,
                         id=cand_id,
-                        title=f"[Gömülü / Dahili] {video.display_name}",
+                        title=f"[Embedded] {video.display_name}",
                         lang="tr",
                         season=video.season,
                         episode=video.episode,
                         release_info=rel_info,
-                        translator="Dahili / Resmi Akış",
+                        translator="Embedded / Official Stream",
                         fps=str(video.fps or ""),
                         downloads=0,
                         detail_url="",
@@ -109,12 +109,12 @@ class EmbeddedSubtitleProvider(BaseProvider):
 
     def download(self, candidate: SubtitleCandidate) -> bytes:
         if not self.is_available:
-            raise RuntimeError("ffmpeg sistemde bulunamadı. Gömülü altyazı çıkarılamıyor.")
+            raise RuntimeError("ffmpeg was not found on the system. Cannot extract embedded subtitles.")
 
         stream_idx = candidate.extra_data.get("stream_index", 0)
         video_path = candidate.extra_data.get("video_path")
         if not video_path or not Path(video_path).exists():
-            raise FileNotFoundError(f"Video dosyası bulunamadı: {video_path}")
+            raise FileNotFoundError(f"Video file not found: {video_path}")
 
         cmd = [
             "ffmpeg",
@@ -130,9 +130,9 @@ class EmbeddedSubtitleProvider(BaseProvider):
         result = subprocess.run(cmd, capture_output=True)
         if result.returncode != 0:
             err_msg = result.stderr.decode("utf-8", errors="replace").strip()
-            raise RuntimeError(f"FFmpeg altyazı çıkarma hatası: {err_msg}")
+            raise RuntimeError(f"FFmpeg subtitle extraction error: {err_msg}")
 
         if not result.stdout:
-            raise RuntimeError("FFmpeg altyazı içeriğini boş döndürdü.")
+            raise RuntimeError("FFmpeg returned empty subtitle content.")
 
         return result.stdout

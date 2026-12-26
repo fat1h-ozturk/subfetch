@@ -2,12 +2,12 @@ import os
 from typing import List, Optional
 import httpx
 
-from sub_indir.core.models import SubtitleCandidate, VideoInfo
-from sub_indir.providers.base import BaseProvider
+from subfetch.core.models import SubtitleCandidate, VideoInfo
+from subfetch.providers.base import BaseProvider
 
 
 API_BASE_URL = "https://api.opensubtitles.com/api/v1"
-DEFAULT_USER_AGENT = "sub-indir v0.2.0"
+DEFAULT_USER_AGENT = "subfetch v0.4.0"
 
 
 class OpenSubtitlesProvider(BaseProvider):
@@ -134,9 +134,9 @@ class OpenSubtitlesProvider(BaseProvider):
             # 1. Request download link
             dl_res = client.post(f"{API_BASE_URL}/download", json={"file_id": file_id})
             if dl_res.status_code == 406:
-                raise RuntimeError("OpenSubtitles gunluk indirme kotasi doldu. Yarin tekrar deneyin.")
+                raise RuntimeError("OpenSubtitles daily download quota exceeded. Please try again tomorrow.")
             if dl_res.status_code == 429:
-                raise RuntimeError("OpenSubtitles istek limiti asildi. Birkaç dakika sonra tekrar deneyin.")
+                raise RuntimeError("OpenSubtitles rate limit exceeded. Please try again in a few minutes.")
             if dl_res.status_code != 200:
                 raise RuntimeError(f"Failed to get download URL: HTTP {dl_res.status_code}")
 

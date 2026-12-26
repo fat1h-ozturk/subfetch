@@ -4,7 +4,7 @@ import zipfile
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-from sub_indir.core.models import VideoInfo
+from subfetch.core.models import VideoInfo
 
 
 SUBTITLE_EXTENSIONS = {".srt", ".ass", ".sub", ".vtt"}

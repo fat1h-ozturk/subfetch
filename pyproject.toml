@@ -3,14 +3,14 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sub-indir"
+name = "subfetch"
 version = "0.4.0"
-description = "Yalnızca Türkçe altyazıya odaklı, akıllı altyazı indirme CLI aracı."
+description = "Smart CLI tool for downloading synchronized Turkish subtitles for movies and TV shows."
 readme = "README.md"
 requires-python = ">=3.9"
 license = {text = "MIT"}
 authors = [
-    {name = "sub-indir Team"}
+    {name = "subfetch Team"}
 ]
 keywords = ["subtitles", "turkish", "altyazi", "cli", "turkcealtyazi", "subliminal"]
 dependencies = [
@@ -26,4 +26,4 @@ dependencies = [
 ]
 
 [project.scripts]
-sub-indir = "sub_indir.cli:main"
+subfetch = "subfetch.cli:main"

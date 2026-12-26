@@ -3,8 +3,8 @@ from typing import List, Optional
 import httpx
 from bs4 import BeautifulSoup
 
-from sub_indir.core.models import SubtitleCandidate, VideoInfo
-from sub_indir.providers.base import BaseProvider
+from subfetch.core.models import SubtitleCandidate, VideoInfo
+from subfetch.providers.base import BaseProvider
 
 
 BASE_URL = "https://turkcealtyazi.org"
@@ -98,7 +98,7 @@ class TurkceAltyaziProvider(BaseProvider):
             parent = a.find_parent("div")
             parent_text = parent.get_text(" ", strip=True) if parent else ""
             
-            # Check type (Tv Dizisi vs Film)
+            # Check type (TV series vs Movie)
             is_series = "Tv Dizisi" in parent_text or "dizi" in href.lower()
             
             # Simple matching score for search results

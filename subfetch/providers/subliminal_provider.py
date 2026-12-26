@@ -1,8 +1,8 @@
 import logging
 from typing import List, Optional
 
-from sub_indir.core.models import SubtitleCandidate, VideoInfo
-from sub_indir.providers.base import BaseProvider
+from subfetch.core.models import SubtitleCandidate, VideoInfo
+from subfetch.providers.base import BaseProvider
 
 logger = logging.getLogger(__name__)
 
@@ -133,7 +133,7 @@ class SubliminalProvider(BaseProvider):
 
     def download(self, candidate: SubtitleCandidate) -> bytes:
         if not self.is_available:
-            raise RuntimeError("Subliminal kütüphanesi sistemde yüklü değil.")
+            raise RuntimeError("Subliminal library is not installed on the system.")
 
         sub = candidate.extra_data.get("subliminal_sub")
         if not sub:
@@ -142,16 +142,16 @@ class SubliminalProvider(BaseProvider):
         sub_provider = candidate.extra_data.get("sub_provider", "subliminal")
 
         try:
-            # Sadece ilgili sağlayıcıyı başlatarak performansı artırıyoruz
+            # Initialize only the relevant provider to improve performance
             subliminal.download_subtitles([sub], providers=[sub_provider])
             if not sub.content:
                 raise RuntimeError(
-                    f"{sub_provider.capitalize()} sağlayıcısından altyazı indirilemedi "
-                    "(boş yanıt). Dosya sunucuda bozuk veya silinmiş olabilir. "
-                    "Lütfen listeden başka bir altyazı seçmeyi deneyin."
+                    f"Failed to download subtitle from {sub_provider.capitalize()} "
+                    "(empty response). The file may be corrupted or removed from the server. "
+                    "Please try selecting another subtitle from the list."
                 )
             return sub.content
         except RuntimeError:
             raise
         except Exception as e:
-            raise RuntimeError(f"Subliminal ({sub_provider}) indirme hatası: {e}")
+            raise RuntimeError(f"Subliminal ({sub_provider}) download error: {e}")

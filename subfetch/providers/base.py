@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import List
 
-from sub_indir.core.models import SubtitleCandidate, VideoInfo
+from subfetch.core.models import SubtitleCandidate, VideoInfo
 
 
 class BaseProvider(ABC):

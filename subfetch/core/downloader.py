@@ -2,16 +2,16 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-from sub_indir.core.models import SubtitleCandidate, VideoInfo
-from sub_indir.core.parser import parse_video
-from sub_indir.core.matcher import rank_candidates
-from sub_indir.core.extractor import extract_subtitles_from_bytes, pick_best_subtitle
-from sub_indir.core.encoding import normalize_to_utf8, save_subtitle_file
-from sub_indir.providers.base import BaseProvider
-from sub_indir.providers.embedded import EmbeddedSubtitleProvider
-from sub_indir.providers.turkcealtyazi import TurkceAltyaziProvider
-from sub_indir.providers.subliminal_provider import SubliminalProvider
-from sub_indir.providers.opensubtitles import OpenSubtitlesProvider
+from subfetch.core.models import SubtitleCandidate, VideoInfo
+from subfetch.core.parser import parse_video
+from subfetch.core.matcher import rank_candidates
+from subfetch.core.extractor import extract_subtitles_from_bytes, pick_best_subtitle
+from subfetch.core.encoding import normalize_to_utf8, save_subtitle_file
+from subfetch.providers.base import BaseProvider
+from subfetch.providers.embedded import EmbeddedSubtitleProvider
+from subfetch.providers.turkcealtyazi import TurkceAltyaziProvider
+from subfetch.providers.subliminal_provider import SubliminalProvider
+from subfetch.providers.opensubtitles import OpenSubtitlesProvider
 
 
 @dataclass
@@ -71,7 +71,7 @@ class SubtitleManager:
                 subtitle_path=None,
                 candidate=candidate,
                 success=False,
-                message=f"Sağlayıcı bulunamadı: {candidate.provider}"
+                message=f"Provider not found: {candidate.provider}"
             )
 
         try:
@@ -82,7 +82,7 @@ class SubtitleManager:
                 subtitle_path=None,
                 candidate=candidate,
                 success=False,
-                message=f"İndirme hatası: {e}"
+                message=f"Download error: {e}"
             )
 
         extracted = extract_subtitles_from_bytes(raw_bytes)
@@ -92,7 +92,7 @@ class SubtitleManager:
                 subtitle_path=None,
                 candidate=candidate,
                 success=False,
-                message="İndirilen arşiv içinde geçerli altyazı dosyası bulunamadı."
+                message="No valid subtitle file found in the downloaded archive."
             )
 
         best_match = pick_best_subtitle(extracted, video)
@@ -102,7 +102,7 @@ class SubtitleManager:
                 subtitle_path=None,
                 candidate=candidate,
                 success=False,
-                message="Eşleşen altyazı seçilemedi."
+                message="Could not select a matching subtitle."
             )
 
         sub_filename, sub_bytes = best_match
@@ -132,5 +132,5 @@ class SubtitleManager:
             subtitle_path=out_path,
             candidate=candidate,
             success=True,
-            message="Altyazı başarıyla indirildi ve UTF-8 olarak kaydedildi."
+            message="Subtitle downloaded and saved as UTF-8 successfully."
         )
